@@ -1,0 +1,22 @@
+version: "3.8"
+
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant
+    # 容器异常自动重启
+    restart: always
+    ports:
+      # HTTP API 主端口
+      - "6333:6333"
+      # GRPC 端口（部分客户端需要）
+      - "6334:6334"
+    volumes:
+      # 本地持久化向量数据
+      - ./qdrant_data:/qdrant/storage
+    # 健康检测，判断服务是否正常
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
